@@ -30,7 +30,7 @@ Regras de leitura da planilha (aplicadas na importação):
 
 | Rota             | Conteúdo |
 |------------------|----------|
-| `/`              | Centrado no vendido: KPIs (vendido acumulado, diferença US$, nº de vendas, ticket médio), gráficos (vendido por período; vendido acumulado no ano), tabela por período e quebras por torre / parceiro / responsável. DPD / perdido / em aberto (% e composição por status) ficam na seção recolhida "Contexto do pipeline". Parâmetros: `granularity` (`month|quarter|semester|year`), `method` (`flow|snapshots`), `through` (1–12). |
+| `/`              | Centrado no vendido: KPIs (vendido acumulado, diferença US$, nº de vendas, ticket médio), gráficos (vendido por período; vendido acumulado no ano), tabela por período, vendido mês a mês por torre (solução / serviço, com total e média mensal) e quebras por torre / parceiro / responsável. DPD / perdido / em aberto (% e composição por status) ficam na seção recolhida "Contexto do pipeline". Parâmetros: `granularity` (`month|quarter|semester|year`), `method` (`flow|snapshots`), `through` (1–12). |
 | `/oportunidades` | Lista filtrável: `year`, `month`, `status`, `torre`, `partner`, `owner`, `q`. |
 | `/simulacao`     | Monte Carlo do fechamento do ano: `target` (US$), `history` (`all|AAAA`), `runs` (100–50000), `seed`. |
 | `/qualidade`     | Pendências detectadas na leitura (erro / aviso / informação). |

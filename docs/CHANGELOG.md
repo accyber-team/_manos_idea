@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+- Comparativo: novo quadro **Solução e serviço mês a mês** por ano, com total e média sobre todos os meses exibidos
+  (`wonByTorre` em `src/domain/comparison.js`, `partials/torre-month-table.ejs`; também em `/api/quebras`).
 - `config/pipeline.json`: o verde-claro `FFD9EAD3` passa a ser `open` (em negociação, ainda não fechado). Antes caía na
   classificação por matiz e contava como vendido. Exige reimportar a planilha (`npm run db:import`).
 

@@ -75,6 +75,16 @@
   <% [...new Set(c.buckets.flatMap(function (b) { return b.notes; }))].forEach(function (n) { %><p><i class="info circle icon"></i><%= n %></p><% }) %>
 </div>
 
+<h2 class="ui dividing header">Solução e serviço mês a mês (Jan–<%= h.monthLabel(c.throughMonth) %>)</h2>
+<div class="ui two column stackable grid torre-month-grid">
+  <% breakdowns.wonByTorre.forEach(function (table, i) { %>
+  <div class="column"><%- include('partials/torre-month-table', { table, yearIndex: i }) %></div>
+  <% }) %>
+</div>
+<div class="notes muted">
+  <p>Total e média consideram todos os meses da tabela; solução + serviço = vendido em cada linha.</p>
+</div>
+
 <h2 class="ui dividing header">Vendido por torre, parceiro e responsável (Jan–<%= h.monthLabel(c.throughMonth) %>)</h2>
 <div class="ui top attached tabular menu breakdown-tabs">
   <a class="active item" data-tab="torre">Torre</a>

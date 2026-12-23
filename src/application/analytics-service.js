@@ -3,7 +3,7 @@
 // A fonte é relida automaticamente quando o arquivo muda (mtime) ou no recarregar.
 import { z } from 'zod';
 import { createWorkbookStore } from './workbook-store.js';
-import { compareYears, breakdown } from '../domain/comparison.js';
+import { compareYears, breakdown, wonByTorre } from '../domain/comparison.js';
 import { summarize, periodDeals, METHODS } from '../domain/metrics.js';
 import { transitionStats, pendingPipeline } from '../domain/flow.js';
 import { simulate } from '../domain/simulation.js';
@@ -102,6 +102,7 @@ export function createAnalyticsService({ store, source, reader, writer, config, 
     const opts = { method: p.method, years: [yearA, yearB], throughMonth: p.through ?? defaultThrough(ds.snapshots) };
     return {
       ...opts,
+      wonByTorre: wonByTorre(ds.deals, ds.snapshots, opts),
       torre: breakdown(ds.deals, ds.snapshots, { ...opts, dimension: 'torre' }),
       partner: breakdown(ds.deals, ds.snapshots, { ...opts, dimension: 'partner', limit: 10 }),
       owner: breakdown(ds.deals, ds.snapshots, { ...opts, dimension: 'owner', limit: 10 }),

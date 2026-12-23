@@ -65,3 +65,26 @@ export function breakdown(deals, snapshots, { dimension, method, years, throughM
   }
   return rows.map((r) => ({ ...r, delta: delta(r.byYear[years[0]], r.byYear[years[1]]) }));
 }
+
+/**
+ * Vendido por aba mensal separado por torre, com total e média mensal calculados sobre as mesmas linhas
+ * (solução + serviço + outro = vendido em cada linha e no total). Uma tabela por ano.
+ */
+export function wonByTorre(deals, snapshots, { years, throughMonth }) {
+  const torres = Object.keys(TORRE_LABELS);
+  const sum = (list) => list.reduce((s, d) => s + d.valueCents, 0);
+  return years.map((year) => {
+    const rows = snapshots.filter((s) => s.year === year && s.month <= throughMonth)
+      .sort((a, b) => a.month - b.month)
+      .map((s) => {
+        const won = deals.filter((d) => d.year === year && d.month === s.month && d.status === 'won');
+        const byTorre = Object.fromEntries(torres.map((t) => [t, sum(won.filter((d) => d.torre === t))]));
+        return { months: s.months, wonCents: sum(won), ...byTorre };
+      });
+    const monthCount = rows.reduce((n, r) => n + r.months.length, 0);
+    const keys = ['wonCents', ...torres];
+    const total = Object.fromEntries(keys.map((k) => [k, rows.reduce((s, r) => s + r[k], 0)]));
+    const average = Object.fromEntries(keys.map((k) => [k, monthCount ? Math.round(total[k] / monthCount) : null]));
+    return { year, rows, monthCount, total, average };
+  });
+}

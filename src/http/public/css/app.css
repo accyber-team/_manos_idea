@@ -76,3 +76,4 @@ body { background: var(--ground); }
 .secondary-pipeline > summary { cursor: pointer; padding: .25rem 0; }
 .secondary-pipeline .secondary-body { margin-top: 1rem; }
 .secondary-pipeline .status-legend { margin: 0 0 1rem; }
+.torre-month-table.ui.table td, .torre-month-table.ui.table th { padding-left: .6em; padding-right: .6em; }

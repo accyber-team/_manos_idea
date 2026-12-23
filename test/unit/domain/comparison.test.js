@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ingest } from '../../../src/domain/ingest.js';
-import { compareYears, breakdown } from '../../../src/domain/comparison.js';
+import { compareYears, breakdown, wonByTorre } from '../../../src/domain/comparison.js';
 import { rawSheets, CONFIG } from '../../fixtures/raw-sheets.js';
 
 const { deals, snapshots } = ingest(rawSheets(), CONFIG);
@@ -54,5 +54,23 @@ describe('breakdown', () => {
   });
   it('dimensão inválida', () => {
     expect(() => breakdown(deals, snapshots, { dimension: 'x', method: 'flow', years: [2025, 2026], throughMonth: 12 })).toThrow(/Dimensão/);
+  });
+});
+
+describe('wonByTorre', () => {
+  const tables = wonByTorre(deals, snapshots, { years: [2025, 2026], throughMonth: 3 });
+
+  it('torres somam o vendido em cada linha, no total e batem com o acumulado comparável', () => {
+    const cmp = compareYears(deals, snapshots, { granularity: 'month', method: 'flow', years: [2025, 2026], throughMonth: 3 });
+    for (const t of tables) {
+      for (const r of [...t.rows, t.total]) expect(r.solucao + r.servico + r.outro).toBe(r.wonCents);
+      expect(t.total.wonCents).toBe(cmp.total.byYear[t.year].won.cents);
+      expect(t.total.solucao).toBe(t.rows.reduce((s, r) => s + r.solucao, 0)); // inclui o primeiro mês
+    }
+  });
+
+  it('média divide pelos meses cobertos ("Até Fev" vale 2)', () => {
+    expect(tables[0].monthCount).toBe(3);
+    expect(tables[0].average.wonCents).toBe(Math.round(40000 / 3));
   });
 });
