@@ -28,22 +28,33 @@
     </select>
   </label>
   <noscript><button class="ui small button" type="submit">Aplicar</button></noscript>
-  <%- include('partials/legend') %>
 </form>
 
+<% const ticket = function (x) { return x && x.won.count ? x.won.cents / x.won.count : null; };
+   const tA = ticket(A), tB = ticket(B);
+   const growth = function (a, b) { return a != null && b != null && a > 0 ? (b - a) / a : null; };
+   const dCents = t.delta ? t.delta.wonCents : null; %>
 <div class="ui four stackable cards kpis">
-  <div class="card"><div class="content">
-    <div class="kpi-label">Vendido acumulado <%= yb %></div>
+  <div class="card kpi-won kpi-main"><div class="content">
+    <div class="kpi-label"><i class="check circle icon st-icon-won"></i>Vendido acumulado <%= yb %></div>
     <div class="kpi-value"><%= B ? h.compact(B.won.cents) : '—' %></div>
     <div class="kpi-delta delta <%= h.trend(t.delta && t.delta.wonGrowth) %>"><%= t.delta ? h.signedPct(t.delta.wonGrowth) : '—' %> vs <%= A ? h.compact(A.won.cents) : '—' %> em <%= ya %></div>
   </div></div>
-  <% ['won', 'delayed', 'lost'].forEach(function (s) { %>
-  <div class="card kpi-<%= s %>"><div class="content">
-    <div class="kpi-label"><i class="<%= h.statusIcon(s) %> icon st-icon-<%= s %>"></i>% <%= h.statusLabel(s) %> <%= yb %></div>
-    <div class="kpi-value"><%= B ? h.pct(B[s].pct) : '—' %></div>
-    <div class="kpi-delta delta <%= h.trend(t.delta && t.delta.pp[s], s) %>"><%= t.delta ? h.pp(t.delta.pp[s]) : '—' %> vs <%= A ? h.pct(A[s].pct) : '—' %> em <%= ya %></div>
+  <div class="card kpi-won"><div class="content">
+    <div class="kpi-label">Diferença vendida <%= yb %> × <%= ya %></div>
+    <div class="kpi-value delta <%= h.trend(dCents) %>"><%= dCents == null ? '—' : (dCents > 0 ? '+' : dCents < 0 ? '−' : '') + h.compact(Math.abs(dCents)) %></div>
+    <div class="kpi-delta muted">Jan–<%= h.monthLabel(c.throughMonth) %> de cada ano</div>
   </div></div>
-  <% }) %>
+  <div class="card kpi-won"><div class="content">
+    <div class="kpi-label">Nº de vendas <%= yb %></div>
+    <div class="kpi-value"><%= B ? B.won.count : '—' %></div>
+    <div class="kpi-delta delta <%= h.trend(growth(A && A.won.count, B && B.won.count)) %>"><%= h.signedPct(growth(A && A.won.count, B && B.won.count)) %> vs <%= A ? A.won.count : '—' %> em <%= ya %></div>
+  </div></div>
+  <div class="card kpi-won"><div class="content">
+    <div class="kpi-label">Ticket médio <%= yb %></div>
+    <div class="kpi-value"><%= tB != null ? h.compact(tB) : '—' %></div>
+    <div class="kpi-delta delta <%= h.trend(growth(tA, tB)) %>"><%= h.signedPct(growth(tA, tB)) %> vs <%= tA != null ? h.compact(tA) : '—' %> em <%= ya %></div>
+  </div></div>
 </div>
 
 <div class="ui two column stackable grid charts-grid">
@@ -52,20 +63,19 @@
     <div id="chart-won" class="chart" role="img" aria-label="Colunas do valor vendido por período nos dois anos; os valores estão na tabela abaixo"></div>
   </div></div>
   <div class="column"><div class="ui segment chart-card">
-    <h3 class="ui small header">Composição do forecast por status<div class="sub header">% do valor em cada período</div></h3>
-    <div id="chart-mix" class="chart" role="img" aria-label="Barras 100% empilhadas por status; os percentuais estão na tabela abaixo"></div>
+    <h3 class="ui small header">Vendido acumulado no ano<div class="sub header">US$ somados período a período, <%= ya %> × <%= yb %></div></h3>
+    <div id="chart-won-cum" class="chart" role="img" aria-label="Linhas do vendido acumulado ao longo do ano nos dois anos; os valores estão na tabela abaixo"></div>
   </div></div>
 </div>
 
-<h2 class="ui dividing header">Por período</h2>
-<%- include('partials/compare-table', { rows: [...c.buckets, t], years: c.years, firstCol: h.granularities[c.granularity] }) %>
+<h2 class="ui dividing header">Vendido por período</h2>
+<%- include('partials/won-table', { rows: [...c.buckets, t], years: c.years, firstCol: h.granularities[c.granularity] }) %>
 <div class="notes muted">
   <% if (c.buckets.some(function (b) { return b.beyondLimit; })) { %><p>* Período com meses além do mês-limite (Jan–<%= h.monthLabel(c.throughMonth) %>): dados parciais ou ano seguinte ainda sem aba. Fica fora do acumulado comparável.</p><% } %>
   <% [...new Set(c.buckets.flatMap(function (b) { return b.notes; }))].forEach(function (n) { %><p><i class="info circle icon"></i><%= n %></p><% }) %>
-  <p><strong>Fluxo do período</strong>: vendidos e perdidos de todas as abas do período + DPD/em aberto só da última aba (a oportunidade adiada mês a mês conta uma vez). <strong>Soma das abas</strong>: soma simples dos snapshots mensais.</p>
 </div>
 
-<h2 class="ui dividing header">Quebras do acumulado (Jan–<%= h.monthLabel(c.throughMonth) %>)</h2>
+<h2 class="ui dividing header">Vendido por torre, parceiro e responsável (Jan–<%= h.monthLabel(c.throughMonth) %>)</h2>
 <div class="ui top attached tabular menu breakdown-tabs">
   <a class="active item" data-tab="torre">Torre</a>
   <a class="item" data-tab="partner">Parceiro (top 10)</a>
@@ -73,9 +83,33 @@
 </div>
 <% [['torre', 'Torre'], ['partner', 'Parceiro'], ['owner', 'Responsável']].forEach(function ([k, label], i) { %>
 <div class="ui bottom attached tab segment <%= i === 0 ? 'active' : '' %>" data-tab="<%= k %>">
-  <%- include('partials/compare-table', { rows: breakdowns[k], years: c.years, firstCol: label }) %>
+  <%- include('partials/won-table', { rows: breakdowns[k], years: c.years, firstCol: label }) %>
 </div>
 <% }) %>
+
+<details class="ui segment secondary-pipeline" id="secondary-pipeline">
+  <summary><strong>Contexto do pipeline: DPD, perdido e em aberto</strong> <span class="muted">· clique para expandir</span></summary>
+  <div class="secondary-body">
+    <%- include('partials/legend') %>
+    <div class="ui three stackable cards kpis">
+      <% ['won', 'delayed', 'lost'].forEach(function (s) { %>
+      <div class="card kpi-<%= s %>"><div class="content">
+        <div class="kpi-label"><i class="<%= h.statusIcon(s) %> icon st-icon-<%= s %>"></i>% <%= h.statusLabel(s) %> <%= yb %></div>
+        <div class="kpi-value"><%= B ? h.pct(B[s].pct) : '—' %></div>
+        <div class="kpi-delta delta <%= h.trend(t.delta && t.delta.pp[s], s) %>"><%= t.delta ? h.pp(t.delta.pp[s]) : '—' %> vs <%= A ? h.pct(A[s].pct) : '—' %> em <%= ya %></div>
+      </div></div>
+      <% }) %>
+    </div>
+    <div class="ui segment chart-card">
+      <h3 class="ui small header">Composição do forecast por status<div class="sub header">% do valor em cada período</div></h3>
+      <div id="chart-mix" class="chart" role="img" aria-label="Barras 100% empilhadas por status; os percentuais estão na tabela abaixo"></div>
+    </div>
+    <%- include('partials/compare-table', { rows: [...c.buckets, t], years: c.years, firstCol: h.granularities[c.granularity] }) %>
+    <div class="notes muted">
+      <p><strong>Fluxo do período</strong>: vendidos e perdidos de todas as abas do período + DPD/em aberto só da última aba (a oportunidade adiada mês a mês conta uma vez). <strong>Soma das abas</strong>: soma simples dos snapshots mensais. O vendido é o mesmo nos dois métodos.</p>
+    </div>
+  </div>
+</details>
 
 <script type="application/json" id="dashboard-data"><%- h.json({ years: c.years, buckets: c.buckets.map(function (b) { return { label: b.label, beyondLimit: b.beyondLimit, byYear: b.byYear }; }) }) %></script>
 <%- include('partials/foot', { charts: true, scripts: ['/static/js/dashboard.js'] }) %>

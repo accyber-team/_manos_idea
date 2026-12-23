@@ -69,3 +69,10 @@ body { background: var(--ground); }
   .status-legend { margin-left: 0; }
   .chart { height: 260px; }
 }
+
+/* Comparativo centrado no vendido: DPD/perdido/aberto ficam numa seção recolhida. */
+.kpis .card.kpi-main .kpi-value { color: var(--good); }
+.secondary-pipeline { margin-top: 2rem !important; background: var(--surface); }
+.secondary-pipeline > summary { cursor: pointer; padding: .25rem 0; }
+.secondary-pipeline .secondary-body { margin-top: 1rem; }
+.secondary-pipeline .status-legend { margin: 0 0 1rem; }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-01
+
+- **Comparativo centrado no vendido** (`src/http/views/dashboard.ejs`, `partials/won-table.ejs`, `public/js/dashboard.js`, `app.css`):
+  - KPIs: vendido acumulado, diferença em US$, nº de vendas e ticket médio (ano atual × ano base).
+  - Gráficos: vendido por período e novo **vendido acumulado no ano** (linhas por ano).
+  - Tabela por período e quebras (torre / parceiro / responsável) mostram vendido dos dois anos, variação US$ e %,
+    nº de vendas e ticket médio (`partials/won-table.ejs`).
+  - DPD, perdido e em aberto (KPIs de %, composição do forecast e tabela completa) foram para a seção recolhida
+    "Contexto do pipeline", com o gráfico montado só quando ela é aberta.
+
 ## 2026-09-30
 
 - Projeto iniciado a partir do repositório `accyber-team/_manos_idea` (primeiro commit continha domínio, serviço, HTTP e testes).

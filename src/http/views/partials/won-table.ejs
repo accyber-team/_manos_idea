@@ -1,0 +1,38 @@
+<%# Tabela centrada no vendido. rows: [{label, byYear, delta, key?, beyondLimit?, notes?}], years, firstCol %>
+<% const [ya, yb] = years;
+   const ticket = function (s) { return s && s.won.count ? s.won.cents / s.won.count : null; }; %>
+<div class="table-scroll">
+<table class="ui compact celled unstackable table compare-table won-table">
+  <thead>
+    <tr>
+      <th rowspan="2"><%= firstCol %></th>
+      <th colspan="2" class="center aligned">Vendido</th>
+      <th colspan="2" class="center aligned">Variação <%= yb %> × <%= ya %></th>
+      <th colspan="2" class="center aligned">Nº de vendas</th>
+      <th colspan="2" class="center aligned">Ticket médio</th>
+    </tr>
+    <tr>
+      <th class="right aligned"><span class="year-dot y0"></span><%= ya %></th>
+      <th class="right aligned"><span class="year-dot y1"></span><%= yb %></th>
+      <th class="right aligned">US$</th><th class="right aligned">%</th>
+      <th class="right aligned"><%= ya %></th><th class="right aligned"><%= yb %></th>
+      <th class="right aligned"><%= ya %></th><th class="right aligned"><%= yb %></th>
+    </tr>
+  </thead>
+  <tbody>
+  <% rows.forEach(function (r) { const A = r.byYear[ya]; const B = r.byYear[yb]; const tA = ticket(A); const tB = ticket(B); %>
+    <tr class="<%= r.key === 'total' ? 'total-row' : '' %>">
+      <td class="period-cell"><strong><%= r.label %></strong><% if (r.beyondLimit) { %> <span class="muted" title="Inclui meses além do mês-limite">*</span><% } %><% if (r.notes && r.notes.length) { %> <i class="info circle icon muted" title="<%= r.notes.join(' ') %>"></i><% } %></td>
+      <td class="right aligned nowrap"><%= A ? h.compact(A.won.cents) : '—' %></td>
+      <td class="right aligned nowrap"><strong><%= B ? h.compact(B.won.cents) : '—' %></strong></td>
+      <td class="right aligned nowrap delta <%= h.trend(r.delta && r.delta.wonCents) %>"><%= r.delta ? (r.delta.wonCents > 0 ? '+' : r.delta.wonCents < 0 ? '−' : '') + h.compact(Math.abs(r.delta.wonCents)) : '—' %></td>
+      <td class="right aligned nowrap delta <%= h.trend(r.delta && r.delta.wonGrowth) %>"><%= r.delta ? h.signedPct(r.delta.wonGrowth) : '—' %></td>
+      <td class="right aligned"><%= A ? A.won.count : '—' %></td>
+      <td class="right aligned"><%= B ? B.won.count : '—' %></td>
+      <td class="right aligned nowrap"><%= tA != null ? h.compact(tA) : '—' %></td>
+      <td class="right aligned nowrap"><%= tB != null ? h.compact(tB) : '—' %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
