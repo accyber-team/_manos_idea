@@ -27,6 +27,10 @@ describe('status', () => {
     expect(classifyFill('00FF00', MAP)).toBe('won'); // RGB sem alfa
   });
 
+  it('verde-claro mapeado na configuração = em negociação (em aberto), não vendido', () => {
+    expect(classifyFill('FFD9EAD3', { ...MAP, FFD9EAD3: 'open' })).toBe('open');
+  });
+
   it('cor sem significado (ex.: azul) retorna null para virar pendência de qualidade', () => {
     expect(classifyFill('FF0000FF', MAP)).toBeNull();
   });

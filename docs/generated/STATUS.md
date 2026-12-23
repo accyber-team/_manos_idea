@@ -9,6 +9,7 @@ Cor de preenchimento (ARGB) da célula **VALOR** → status. Cores fora da lista
 | `FF00FF00` | won |
 | `FFFFFF00` | delayed |
 | `FFFF0000` | lost |
+| `FFD9EAD3` | open |
 
 ## Câmbio para US$
 

@@ -4,7 +4,8 @@
   "statusColors": {
     "FF00FF00": "won",
     "FFFFFF00": "delayed",
-    "FFFF0000": "lost"
+    "FFFF0000": "lost",
+    "FFD9EAD3": "open"
   },
   "fxRates": { "BRL": 5.8 },
   "sheetOverrides": {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23
+
+- `config/pipeline.json`: o verde-claro `FFD9EAD3` passa a ser `open` (em negociação, ainda não fechado). Antes caía na
+  classificação por matiz e contava como vendido. Exige reimportar a planilha (`npm run db:import`).
+
 ## 2026-10-01
 
 - **Comparativo centrado no vendido** (`src/http/views/dashboard.ejs`, `partials/won-table.ejs`, `public/js/dashboard.js`, `app.css`):
