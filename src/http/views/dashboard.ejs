@@ -76,13 +76,18 @@
 </div>
 
 <h2 class="ui dividing header">Solução e serviço mês a mês (Jan–<%= h.monthLabel(c.throughMonth) %>)</h2>
-<div class="ui two column stackable grid torre-month-grid">
-  <% breakdowns.wonByTorre.forEach(function (table, i) { %>
-  <div class="column"><%- include('partials/torre-month-table', { table, yearIndex: i }) %></div>
+<div class="ui two column stackable grid charts-grid">
+  <% breakdowns.wonByTorre.forEach(function (table) { const tt = table.total; %>
+  <div class="column"><div class="ui segment chart-card">
+    <h3 class="ui small header"><%= table.year %>: <%= h.compact(tt.wonCents) %> vendidos
+      <div class="sub header">Solução <%= h.compact(tt.solucao) %> · Serviço <%= h.compact(tt.servico) %><% if (tt.outro) { %> · Outro <%= h.compact(tt.outro) %><% } %> · média mensal <%= table.monthCount ? h.compact(table.average.wonCents) : '—' %></div>
+    </h3>
+    <div id="chart-torre-<%= table.year %>" class="chart" role="img" aria-label="Colunas empilhadas do vendido mensal de <%= table.year %>, solução e serviço; total de <%= h.compact(tt.wonCents) %>, solução <%= h.compact(tt.solucao) %> e serviço <%= h.compact(tt.servico) %>"></div>
+  </div></div>
   <% }) %>
 </div>
 <div class="notes muted">
-  <p>Total e média consideram todos os meses da tabela; solução + serviço = vendido em cada linha.</p>
+  <p>Rótulos com o vendido do mês em US$ mil; os dois gráficos usam a mesma escala. Passe o mouse para ver os valores exatos.</p>
 </div>
 
 <h2 class="ui dividing header">Vendido por torre, parceiro e responsável (Jan–<%= h.monthLabel(c.throughMonth) %>)</h2>
@@ -121,5 +126,5 @@
   </div>
 </details>
 
-<script type="application/json" id="dashboard-data"><%- h.json({ years: c.years, buckets: c.buckets.map(function (b) { return { label: b.label, beyondLimit: b.beyondLimit, byYear: b.byYear }; }) }) %></script>
+<script type="application/json" id="dashboard-data"><%- h.json({ years: c.years, torres: h.torres, wonByTorre: breakdowns.wonByTorre.map(function (t) { return { year: t.year, rows: t.rows.map(function (r) { const m = r.months; return { ...r, label: h.monthLabel(m[0]) + (m.length > 1 ? '–' + h.monthLabel(m[m.length - 1]) : '') }; }) }; }), buckets: c.buckets.map(function (b) { return { label: b.label, beyondLimit: b.beyondLimit, byYear: b.byYear }; }) }) %></script>
 <%- include('partials/foot', { charts: true, scripts: ['/static/js/dashboard.js'] }) %>

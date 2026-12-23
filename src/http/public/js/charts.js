@@ -2,6 +2,7 @@
 window.Charts = (function () {
   var COLORS = {
     years: ['#c26a1b', '#1f6fd0'],
+    yearsLight: ['#ecc299', '#a3c8f2'], // tom claro do ano: segunda série dentro do mesmo ano (ex.: serviço)
     status: { won: '#0ca30c', delayed: '#fab219', lost: '#d03b3b', open: '#9aa0a6' },
     text: '#374151', muted: '#6b7280', grid: '#e5e7eb',
   };
@@ -15,6 +16,7 @@ window.Charts = (function () {
     return sign + 'US$ ' + NUM(0).format(v);
   }
   function money(cents) { return 'US$ ' + NUM(2).format(cents / 100); }
+  function thousands(cents) { return NUM(1).format(cents / 1e5); } // 5324067 → "53,2" (US$ mil)
   function pct(x, d) { return x == null ? '—' : NUM(d == null ? 1 : d).format(x * 100) + '%'; }
 
   var base = {
@@ -49,5 +51,5 @@ window.Charts = (function () {
     return el ? JSON.parse(el.textContent) : null;
   }
 
-  return { COLORS: COLORS, STATUS_LABEL: STATUS_LABEL, compact: compact, money: money, pct: pct, make: make, data: data };
+  return { COLORS: COLORS, STATUS_LABEL: STATUS_LABEL, compact: compact, money: money, thousands: thousands, pct: pct, make: make, data: data };
 })();
